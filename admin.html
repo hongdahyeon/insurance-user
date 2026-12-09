@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고객 정보 관리 시스템</title>
+    <!-- 웹 폰트 CDN (Pretendard, SUIT, Wanted Sans, Noto Sans KR) -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT/fonts/static/woff2/SUIT.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/static/split/WantedSans.min.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" />
+    
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Bootstrap 5 JS Bundle CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Pretendard', 'SUIT', 'Wanted Sans', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #212529;
+            letter-spacing: -0.01em;
+        }
+        /* 입력 텍스트와 Placeholder 명확한 대비 */
+        .form-control, .form-select {
+            color: #111827;
+            font-weight: 500;
+        }
+        .form-control::placeholder {
+            color: #adb5bd !important;
+            opacity: 1 !important;
+            font-weight: 400 !important;
+        }
+        .rrn-font {
+            font-family: 'Pretendard', monospace;
+            font-variant-numeric: tabular-nums;
+            font-weight: 500;
+        }
+        .eye-btn {
+            border: none;
+            background: transparent;
+            padding: 0 4px;
+            cursor: pointer;
+            line-height: 1;
+            transition: transform 0.15s ease;
+        }
+        .eye-btn:hover {
+            transform: scale(1.15);
+        }
+        .customer-card {
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            background: #ffffff;
+        }
+        .customer-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07) !important;
+        }
+        .info-label {
+            color: #6c757d;
+            font-size: 0.85rem;
+            min-width: 76px;
+            display: inline-block;
+        }
+        .info-value {
+            color: #212529;
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+        .page-link {
+            cursor: pointer;
+            color: #495057;
+            font-weight: 500;
+        }
+        .page-item.active .page-link {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+            color: #fff;
+        }
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(2px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 로딩 스피너 -->
+<div id="loadingOverlay">
+    <div class="text-center">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+        <div class="mt-2 fw-bold text-dark">데이터 처리 중입니다...</div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <!-- 1. 신규 정보 등록 폼 -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-header bg-white border-bottom py-3 rounded-top-3">
+            <h5 class="mb-0 fw-bold text-primary">신규 정보 등록</h5>
+        </div>
+        <div class="card-body p-4">
+            <form id="createForm">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label for="name" class="form-label fw-semibold">성명 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" required placeholder="예) 홍길동">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="rrn" class="form-label fw-semibold">주민등록번호 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control rrn-input" id="rrn" maxlength="14" required placeholder="예) 000101-3123456">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="phone" class="form-label fw-semibold">휴대전화 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control phone-input" id="phone" maxlength="13" required placeholder="예) 010-1234-5678">
+                    </div>
+                    <!-- 운전여부 토글 버튼 그룹 -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold d-block">운전자/비운전자 <span class="text-danger">*</span></label>
+                        <div class="btn-group w-100" role="group" aria-label="운전 여부 선택">
+                            <input type="radio" class="btn-check" name="createDriver" id="createDriverY" value="Y" autocomplete="off" checked>
+                            <label class="btn btn-outline-primary fw-semibold" for="createDriverY">운전자</label>
+
+                            <input type="radio" class="btn-check" name="createDriver" id="createDriverN" value="N" autocomplete="off">
+                            <label class="btn btn-outline-primary fw-semibold" for="createDriverN">비운전자</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="address" class="form-label fw-semibold">주소</label>
+                        <input type="text" class="form-control" id="address" placeholder="예) 서울특별시 강남구...">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="job" class="form-label fw-semibold">직업</label>
+                        <input type="text" class="form-control" id="job" placeholder="예) 회사원">
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label for="height" class="form-label fw-semibold">신장 (cm)</label>
+                        <input type="number" class="form-control" id="height" step="0.1" placeholder="예) 175">
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label for="weight" class="form-label fw-semibold">체중 (kg)</label>
+                        <input type="number" class="form-control" id="weight" step="0.1" placeholder="예) 70">
+                    </div>
+                </div>
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <button type="button" id="btnFormReset" class="btn btn-outline-secondary">초기화</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold">등록하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. 조회 및 관리 화면 (카드형 + 페이징) -->
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white border-bottom py-3 rounded-top-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <h5 class="mb-0 fw-bold text-dark">정보 조회 및 관리</h5>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="totalCountBadge">총 0건</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <!-- 2의 배수 페이지 사이즈 선택 (기본 8개) -->
+                <select class="form-select form-select-sm" id="pageSizeSelect" style="width: auto;">
+                    <option value="4">4개씩 보기</option>
+                    <option value="8" selected>8개씩 보기</option>
+                    <option value="16">16개씩 보기</option>
+                    <option value="32">32개씩 보기</option>
+                    <option value="64">64개씩 보기</option>
+                </select>
+                <!-- 새로고침(Refresh) 버튼 -->
+                <button type="button" id="btnRefresh" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 fw-semibold">
+                    <span>🔄</span> 새로고침
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <!-- 검색 영역 -->
+            <div class="row g-2 mb-4 align-items-center">
+                <div class="col-md-2">
+                    <input type="hidden" id="searchField" value="all">
+                    <div class="dropdown w-100">
+                        <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start d-flex justify-content-between align-items-center bg-white text-dark border-secondary-subtle" 
+                                type="button" id="searchFieldBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span id="searchFieldLabel">전체 (이름/주소/직업)</span>
+                        </button>
+                        <ul class="dropdown-menu w-100 shadow-sm" aria-labelledby="searchFieldBtn">
+                            <li><a class="dropdown-item search-field-item active" href="#" data-val="all">전체 (이름/주소/직업)</a></li>
+                            <li><a class="dropdown-item search-field-item" href="#" data-val="이름">이름</a></li>
+                            <li><a class="dropdown-item search-field-item" href="#" data-val="주소">주소</a></li>
+                            <li><a class="dropdown-item search-field-item" href="#" data-val="직업">직업</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <input type="text" class="form-control" id="searchKeyword" placeholder="검색어를 입력하세요">
+                </div>
+                <!-- 운전여부 필터 버튼 그룹 -->
+                <div class="col-md-3">
+                    <div class="btn-group w-100" role="group" aria-label="운전 여부 필터">
+                        <input type="radio" class="btn-check" name="searchDriverRadio" id="filterDriverAll" value="all" autocomplete="off" checked>
+                        <label class="btn btn-outline-secondary" for="filterDriverAll">전체</label>
+
+                        <input type="radio" class="btn-check" name="searchDriverRadio" id="filterDriverY" value="Y" autocomplete="off">
+                        <label class="btn btn-outline-secondary" for="filterDriverY">운전자</label>
+
+                        <input type="radio" class="btn-check" name="searchDriverRadio" id="filterDriverN" value="N" autocomplete="off">
+                        <label class="btn btn-outline-secondary" for="filterDriverN">비운전자</label>
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex gap-2 justify-content-md-end">
+                    <button type="button" id="btnSearch" class="btn btn-primary px-3 flex-grow-1 flex-md-grow-0">검색</button>
+                    <button type="button" id="btnSearchReset" class="btn btn-outline-secondary flex-grow-1 flex-md-grow-0">초기화</button>
+                </div>
+            </div>
+
+            <!-- 카드 리스트 영역 (4열 그리드 기준 8개 = 2줄 딱 맞게 배치) -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3" id="cardContainer">
+                <div class="col-12 text-center py-5 text-muted">
+                    데이터를 불러오는 중입니다...
+                </div>
+            </div>
+
+            <!-- 페이징 영역 -->
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center mb-0" id="paginationContainer"></ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- 3. 수정 모달 -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">정보 수정</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editForm">
+                <div class="modal-body p-4">
+                    <input type="hidden" id="editNo">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="editName" class="form-label fw-semibold">성명 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editRrn" class="form-label fw-semibold">주민등록번호 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control rrn-input" id="editRrn" maxlength="14" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editPhone" class="form-label fw-semibold">휴대전화 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control phone-input" id="editPhone" maxlength="13" required>
+                        </div>
+                        <!-- 수정 모달 운전여부 토글 버튼 그룹 -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold d-block">운전자/비운전자 <span class="text-danger">*</span></label>
+                            <div class="btn-group w-100" role="group" aria-label="수정 운전 여부 선택">
+                                <input type="radio" class="btn-check" name="editDriver" id="editDriverY" value="Y" autocomplete="off">
+                                <label class="btn btn-outline-primary fw-semibold" for="editDriverY">운전자</label>
+
+                                <input type="radio" class="btn-check" name="editDriver" id="editDriverN" value="N" autocomplete="off">
+                                <label class="btn btn-outline-primary fw-semibold" for="editDriverN">비운전자</label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <label for="editAddress" class="form-label fw-semibold">주소</label>
+                            <input type="text" class="form-control" id="editAddress">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editJob" class="form-label fw-semibold">직업</label>
+                            <input type="text" class="form-control" id="editJob">
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label for="editHeight" class="form-label fw-semibold">신장 (cm)</label>
+                            <input type="number" class="form-control" id="editHeight" step="0.1">
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label for="editWeight" class="form-label fw-semibold">체중 (kg)</label>
+                            <input type="number" class="form-control" id="editWeight" step="0.1">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold">수정 완료</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // ★ 구글 앱스 스크립트 웹 앱 URL을 아래에 입력하세요 - final4
+    const SCRIPT_URL = "#";
+    // ==========================================
+
+    let allData = [];
+    let filteredData = [];
+    let currentPage = 1;
+    let pageSize = 8; // 기본 8개
+    let editModalInstance = null;
+
+    $(document).ready(function() {
+        editModalInstance = new bootstrap.Modal(document.getElementById('editModal'));
+        fetchData();
+
+        // 드롭다운 항목 선택 이벤트 추가
+        $(document).on('click', '.search-field-item', function(e) {
+            e.preventDefault();
+            const val = $(this).data('val');
+            const text = $(this).text();
+            
+            $('#searchField').val(val);
+            $('#searchFieldLabel').text(text);
+            $('.search-field-item').removeClass('active');
+            $(this).addClass('active');
+        });
+
+        // 1. 주민번호 자동 하이픈 포맷팅 (YYMMDD-SXXXXXX)
+        $(document).on('input', '.rrn-input', function() {
+            let val = $(this).val().replace(/[^0-9]/g, '');
+            if (val.length > 13) val = val.slice(0, 13);
+            if (val.length > 6) {
+                val = val.slice(0, 6) + '-' + val.slice(6);
+            }
+            $(this).val(val);
+        });
+
+        // 2. 전화번호 자동 하이픈 포맷팅 (XXX-XXXX-XXXX)
+        $(document).on('input', '.phone-input', function() {
+            let val = $(this).val().replace(/[^0-9]/g, '');
+            if (val.length > 11) val = val.slice(0, 11);
+            if (val.length > 7) {
+                val = val.slice(0, 3) + '-' + val.slice(3, 7) + '-' + val.slice(7);
+            } else if (val.length > 3) {
+                val = val.slice(0, 3) + '-' + val.slice(3);
+            }
+            $(this).val(val);
+        });
+
+        // 3. 입력 폼 초기화 버튼
+        $('#btnFormReset').on('click', function() {
+            $('#createForm')[0].reset();
+            $('#createDriverY').prop('checked', true);
+        });
+
+        // 4. 신규 데이터 등록
+        $('#createForm').on('submit', function(e) {
+            e.preventDefault();
+
+            const rrnVal = $('#rrn').val();
+            const phoneVal = $('#phone').val();
+
+            if (rrnVal.length !== 14) {
+                alert('주민등록번호 13자리를 정확히 입력해주세요.');
+                $('#rrn').focus();
+                return;
+            }
+            if (phoneVal.length < 12) {
+                alert('휴대전화 번호를 정확히 입력해주세요.');
+                $('#phone').focus();
+                return;
+            }
+
+            const payload = {
+                action: 'create',
+                이름: $('#name').val().trim(),
+                주민등록번호: rrnVal,
+                전화번호: phoneVal,
+                주소: $('#address').val().trim(),
+                직업: $('#job').val().trim(),
+                신장: $('#height').val().trim(),
+                체중: $('#weight').val().trim(),
+                운전여부: $('input[name="createDriver"]:checked').val()
+            };
+
+            sendRequest(payload, function() {
+                alert('성공적으로 등록되었습니다.');
+                $('#createForm')[0].reset();
+                $('#createDriverY').prop('checked', true);
+                fetchData();
+            });
+        });
+
+        // 5. 새로고침(Refresh) 버튼 클릭
+        $('#btnRefresh').on('click', function() {
+            fetchData(true); // 현재 검색 필터 상태 유지하며 리로드
+        });
+
+        // 6. 페이지당 표시 개수 변경 (2의 배수: 4, 8, 16, 32, 64)
+        $('#pageSizeSelect').on('change', function() {
+            pageSize = parseInt($(this).val(), 10);
+            currentPage = 1;
+            renderCurrentPage();
+        });
+
+        // 7. 검색 이벤트
+        $('#btnSearch').on('click', function() {
+            currentPage = 1;
+            applyFilter();
+        });
+        $('input[name="searchDriverRadio"]').on('change', function() {
+            currentPage = 1;
+            applyFilter();
+        });
+        $('#searchKeyword').on('keypress', function(e) {
+            if (e.which === 13) {
+                currentPage = 1;
+                applyFilter();
+            }
+        });
+
+        // 8. 조회 검색 초기화 버튼
+        $('#btnSearchReset').on('click', function() {
+            $('#searchField').val('all');
+            $('#searchFieldLabel').text('전체 (이름/주소/직업)');
+            $('.search-field-item').removeClass('active');
+            $('.search-field-item[data-val="all"]').addClass('active');
+            
+            $('#searchKeyword').val('');
+            $('#filterDriverAll').prop('checked', true);
+            currentPage = 1;
+            applyFilter();
+        });
+
+        // 9. 페이지 번호 클릭 이벤트
+        $(document).on('click', '.page-link[data-page]', function(e) {
+            e.preventDefault();
+            const targetPage = parseInt($(this).data('page'), 10);
+            const totalPages = Math.ceil(filteredData.length / pageSize);
+            if (targetPage >= 1 && targetPage <= totalPages && targetPage !== currentPage) {
+                currentPage = targetPage;
+                renderCurrentPage();
+            }
+        });
+
+        // 10. 주민번호 눈 아이콘 토글
+        $(document).on('click', '.eye-btn', function() {
+            const $span = $(this).siblings('.rrn-text');
+            const isMasked = $span.attr('data-masked') === 'true';
+            const fullRrn = $span.attr('data-full');
+
+            if (isMasked) {
+                $span.text(fullRrn);
+                $span.attr('data-masked', 'false');
+                $(this).text('🙈');
+            } else {
+                $span.text(maskRrn(fullRrn));
+                $span.attr('data-masked', 'true');
+                $(this).text('👁️');
+            }
+        });
+
+        // 11. 수정 버튼 클릭 -> 모달 열기
+        $(document).on('click', '.btn-edit', function() {
+            const rowNo = $(this).data('no');
+            const item = allData.find(d => String(d.번호) === String(rowNo));
+            if (!item) return;
+
+            $('#editNo').val(item.번호);
+            $('#editName').val(item.이름);
+            $('#editRrn').val(item.주민등록번호);
+            $('#editPhone').val(item.전화번호);
+            $('#editAddress').val(item.주소);
+            $('#editJob').val(item.직업);
+            $('#editHeight').val(item.신장);
+            $('#editWeight').val(item.체중);
+
+            if (String(item.운전여부).toUpperCase() === 'N') {
+                $('#editDriverN').prop('checked', true);
+            } else {
+                $('#editDriverY').prop('checked', true);
+            }
+
+            editModalInstance.show();
+        });
+
+        // 12. 수정 폼 제출
+        $('#editForm').on('submit', function(e) {
+            e.preventDefault();
+
+            const rrnVal = $('#editRrn').val();
+            const phoneVal = $('#editPhone').val();
+
+            if (rrnVal.length !== 14) {
+                alert('주민등록번호 13자리를 정확히 입력해주세요.');
+                $('#editRrn').focus();
+                return;
+            }
+            if (phoneVal.length < 12) {
+                alert('휴대전화 번호를 정확히 입력해주세요.');
+                $('#editPhone').focus();
+                return;
+            }
+
+            const payload = {
+                action: 'update',
+                번호: $('#editNo').val(),
+                이름: $('#editName').val().trim(),
+                주민등록번호: rrnVal,
+                전화번호: phoneVal,
+                주소: $('#editAddress').val().trim(),
+                직업: $('#editJob').val().trim(),
+                신장: $('#editHeight').val().trim(),
+                체중: $('#editWeight').val().trim(),
+                운전여부: $('input[name="editDriver"]:checked').val()
+            };
+
+            sendRequest(payload, function() {
+                alert('수정이 완료되었습니다.');
+                editModalInstance.hide();
+                fetchData(true); // 현재 페이지 및 필터 상태 유지하며 갱신
+            });
+        });
+    });
+
+    // 주민번호 마스킹 처리 (YYMMDD-S******)
+    function maskRrn(rrn) {
+        if (!rrn || rrn.length < 8) return rrn;
+        return rrn.substring(0, 8) + '******';
+    }
+
+    // 구글 시트 데이터 조회 (GET)
+    function fetchData(preserveState = false) {
+        if (!SCRIPT_URL || SCRIPT_URL === "#" || SCRIPT_URL.includes("여기에_구글")) {
+            $('#cardContainer').html('<div class="col-12 text-center text-danger py-4">SCRIPT_URL 변수에 구글 웹 앱 URL을 설정해주세요.</div>');
+            return;
+        }
+
+        $('#loadingOverlay').css('display', 'flex');
+        $.ajax({
+            url: SCRIPT_URL,
+            type: 'GET',
+            dataType: 'json',
+            success: function(res) {
+                if (res.status === 'success') {
+                    allData = res.data;
+                    if (!preserveState) {
+                        currentPage = 1;
+                    }
+                    applyFilter(preserveState);
+                } else {
+                    alert('데이터 조회 실패: ' + res.message);
+                }
+            },
+            error: function() {
+                alert('서버와 통신 중 오류가 발생했습니다. 웹 앱 URL과 배포 권한을 확인해주세요.');
+            },
+            complete: function() {
+                $('#loadingOverlay').hide();
+            }
+        });
+    }
+
+    // 구글 시트 데이터 저장/수정 (POST)
+    function sendRequest(payload, callback) {
+        if (!SCRIPT_URL || SCRIPT_URL === "#" || SCRIPT_URL.includes("여기에_구글")) {
+            alert('SCRIPT_URL 변수에 구글 웹 앱 URL을 설정해주세요.');
+            return;
+        }
+
+        $('#loadingOverlay').css('display', 'flex');
+        $.ajax({
+            url: SCRIPT_URL,
+            type: 'POST',
+            data: JSON.stringify(payload),
+            contentType: 'text/plain;charset=utf-8',
+            success: function(res) {
+                const result = typeof res === 'string' ? JSON.parse(res) : res;
+                if (result.status === 'success') {
+                    if (callback) callback(result);
+                } else {
+                    alert('처리 실패: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('요청 처리 중 오류가 발생했습니다.');
+            },
+            complete: function() {
+                $('#loadingOverlay').hide();
+            }
+        });
+    }
+
+    // 검색 필터링 적용 후 현재 페이지 렌더링
+    function applyFilter(preservePage = false) {
+        const field = $('#searchField').val();
+        const keyword = $('#searchKeyword').val().trim().toLowerCase();
+        const driverFilter = $('input[name="searchDriverRadio"]:checked').val();
+
+        filteredData = allData.filter(item => {
+            const matchDriver = (driverFilter === 'all') || (String(item.운전여부).toUpperCase() === driverFilter);
+
+            let matchKeyword = true;
+            if (keyword) {
+                if (field === 'all') {
+                    const targetFields = ['이름', '주소', '직업'];
+                    matchKeyword = targetFields.some(key =>
+                        String(item[key] || '').toLowerCase().includes(keyword)
+                    );
+                } else {
+                    matchKeyword = String(item[field] || '').toLowerCase().includes(keyword);
+                }
+            }
+
+            return matchDriver && matchKeyword;
+        });
+
+        const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+        if (!preservePage || currentPage > totalPages) {
+            currentPage = 1;
+        }
+
+        renderCurrentPage();
+    }
+
+    // 현재 페이지 데이터 슬라이싱 및 카드 + 페이지네이션 렌더링
+    function renderCurrentPage() {
+        const totalCount = filteredData.length;
+        $('#totalCountBadge').text(`총 ${totalCount}건`);
+
+        const startIndex = (currentPage - 1) * pageSize;
+        const endIndex = startIndex + pageSize;
+        const pageItems = filteredData.slice(startIndex, endIndex);
+
+        renderCards(pageItems);
+        renderPagination(totalCount);
+    }
+
+    // 카드형 UI 렌더링
+    function renderCards(dataList) {
+        const $container = $('#cardContainer');
+        $container.empty();
+
+        if (!dataList || dataList.length === 0) {
+            $container.append('<div class="col-12 text-center py-5 text-muted">조회된 데이터가 없습니다.</div>');
+            return;
+        }
+
+        dataList.forEach(item => {
+            const fullRrn = String(item.주민등록번호 || '');
+            const maskedRrn = maskRrn(fullRrn);
+
+            const driverVal = String(item.운전여부 || '').toUpperCase();
+            let driverBadge = '';
+            if (driverVal === 'Y') {
+                driverBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">운전자</span>';
+            } else if (driverVal === 'N') {
+                driverBadge = '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1">비운전자</span>';
+            } else {
+                driverBadge = `<span class="badge bg-light text-dark border">${item.운전여부 || '-'}</span>`;
+            }
+
+            const heightText = item.신장 ? `${item.신장} cm` : '-';
+            const weightText = item.체중 ? `${item.체중} kg` : '-';
+
+            const cardHtml = `
+                <div class="col">
+                    <div class="card h-100 shadow-sm customer-card">
+                        <div class="card-header bg-transparent border-bottom-0 pt-3 pb-1 px-3 d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill bg-primary-subtle text-primary fw-bold">No. ${item.번호 || ''}</span>
+                                <h6 class="mb-0 fw-bold fs-5 text-dark">${item.이름 || ''}</h6>
+                            </div>
+                            ${driverBadge}
+                        </div>
+                        <div class="card-body px-3 py-2">
+                            <div class="p-2 bg-light rounded-2 mb-2 d-flex justify-content-between align-items-center">
+                                <span class="info-label">주민번호</span>
+                                <div class="d-inline-flex align-items-center gap-1 rrn-font">
+                                    <span class="rrn-text text-dark" data-masked="true" data-full="${fullRrn}">${maskedRrn}</span>
+                                    <button type="button" class="eye-btn" title="주민번호 보기/숨기기">👁️</button>
+                                </div>
+                            </div>
+                            <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                                <li>
+                                    <span class="info-label">휴대전화</span>
+                                    <span class="info-value">${item.전화번호 || '-'}</span>
+                                </li>
+                                <li>
+                                    <span class="info-label">직업</span>
+                                    <span class="info-value">${item.직업 || '-'}</span>
+                                </li>
+                                <li>
+                                    <span class="info-label">신장 / 체중</span>
+                                    <span class="info-value">${heightText} / ${weightText}</span>
+                                </li>
+                                <li class="d-flex">
+                                    <span class="info-label flex-shrink-0">주소</span>
+                                    <span class="info-value text-break">${item.주소 || '-'}</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-footer bg-transparent border-top pt-2 pb-3 px-3 d-flex justify-content-between align-items-center">
+                            <small class="text-muted" style="font-size: 0.78rem;">
+                                등록: ${item.등록일시 || '-'}
+                            </small>
+                            <button type="button" class="btn btn-sm btn-outline-primary fw-semibold px-3 btn-edit" data-no="${item.번호}">
+                                수정
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            $container.append(cardHtml);
+        });
+    }
+
+    // 페이지네이션 버튼 렌더링
+    function renderPagination(totalItems) {
+        const $pagination = $('#paginationContainer');
+        $pagination.empty();
+
+        const totalPages = Math.ceil(totalItems / pageSize);
+        if (totalPages <= 1) return;
+
+        // 이전 버튼
+        const prevDisabled = currentPage === 1 ? 'disabled' : '';
+        $pagination.append(`
+            <li class="page-item ${prevDisabled}">
+                <a class="page-link" data-page="${currentPage - 1}" aria-label="Previous">&laquo;</a>
+            </li>
+        `);
+
+        // 페이지 번호 (최대 5개 블록 단위로 표시)
+        const maxVisiblePages = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+        let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+        if (endPage - startPage + 1 < maxVisiblePages) {
+            startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+            const activeClass = i === currentPage ? 'active' : '';
+            $pagination.append(`
+                <li class="page-item ${activeClass}">
+                    <a class="page-link" data-page="${i}">${i}</a>
+                </li>
+            `);
+        }
+
+        // 다음 버튼
+        const nextDisabled = currentPage === totalPages ? 'disabled' : '';
+        $pagination.append(`
+            <li class="page-item ${nextDisabled}">
+                <a class="page-link" data-page="${currentPage + 1}" aria-label="Next">&raquo;</a>
+            </li>
+        `);
+    }
+</script>
+
+</body>
+</html>

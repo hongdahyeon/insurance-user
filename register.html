@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고객 정보 등록</title>
+    <!-- 웹 폰트 CDN (Pretendard, SUIT, Wanted Sans, Noto Sans KR) -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT/fonts/static/woff2/SUIT.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/static/split/WantedSans.min.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" />
+
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Bootstrap 5 JS Bundle CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Pretendard', 'SUIT', 'Wanted Sans', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #212529;
+            letter-spacing: -0.01em;
+        }
+        .register-wrapper {
+            max-width: 640px;
+            margin: 32px auto;
+        }
+        .card {
+            border-radius: 16px;
+        }
+        .form-label {
+            font-size: 0.92rem;
+            color: #343a40;
+            margin-bottom: 0.4rem;
+        }
+
+        /* 실제 입력 텍스트와 Placeholder 명확한 대비 설정 */
+        .form-control, .form-select {
+            color: #111827;
+            font-weight: 500;
+            font-size: 1rem; /* 모바일 포커스 시 자동 줌인 방지 */
+            padding: 0.55rem 0.75rem;
+        }
+        .form-control::placeholder,
+        input::placeholder {
+            color: #adb5bd !important;
+            opacity: 1 !important;
+            font-weight: 400 !important;
+            font-size: 0.9rem;
+            letter-spacing: -0.02em;
+        }
+
+        /* 주민등록번호 분할 입력 UI */
+        .rrn-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+        }
+        .rrn-front-input {
+            flex: 1 1 42%;
+            min-width: 0;
+            text-align: center;
+        }
+        .rrn-back-wrapper {
+            display: flex;
+            align-items: center;
+            flex: 1 1 58%;
+            min-width: 0;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            background-color: #fff;
+            overflow: hidden;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        .rrn-back-wrapper:focus-within {
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+        .rrn-gender-input {
+            width: 38px;
+            flex-shrink: 0;
+            border: none;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #111827;
+            padding: 0.55rem 0;
+            outline: none;
+            border-right: 1px solid #f1f3f5;
+        }
+        .rrn-secret-display {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            border: none;
+            background-color: #f8f9fa;
+            padding: 0.55rem 0.5rem;
+            letter-spacing: 2px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #0d6efd;
+            cursor: pointer;
+            outline: none;
+            text-align: center;
+        }
+        .rrn-secret-display::placeholder {
+            letter-spacing: -0.03em !important;
+            font-size: 0.85rem !important;
+        }
+
+        /* 무작위 가상 키패드 UI */
+        .keypad-box {
+            display: none;
+            margin-top: 10px;
+            padding: 12px;
+            background: #ffffff;
+            border: 1px solid #ced4da;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        }
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .keypad-btn {
+            height: 48px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            color: #212529;
+            touch-action: manipulation;
+            transition: all 0.1s ease;
+        }
+        .keypad-btn:hover {
+            background-color: #e9ecef;
+        }
+        .keypad-btn:active {
+            transform: scale(0.96);
+            background-color: #dee2e6;
+        }
+        .keypad-btn-action {
+            font-size: 0.88rem;
+            background-color: #fff;
+        }
+
+        /* 모바일 화면 전용 미세 조정 */
+        @media (max-width: 576px) {
+            .register-wrapper {
+                margin: 16px auto;
+            }
+            .card-header {
+                padding: 1.25rem 1.15rem !important;
+            }
+            .card-body {
+                padding: 1.25rem 1.15rem !important;
+            }
+            .form-control::placeholder,
+            input::placeholder {
+                font-size: 0.82rem;
+            }
+            .rrn-secret-display::placeholder {
+                font-size: 0.78rem !important;
+            }
+        }
+
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(2px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 로딩 스피너 -->
+<div id="loadingOverlay">
+    <div class="text-center">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+        <div class="mt-2 fw-bold text-dark">안전하게 정보를 등록하고 있습니다...</div>
+    </div>
+</div>
+
+<div class="container px-2 px-sm-3">
+    <div class="register-wrapper">
+        <!-- 등록 폼 카드 -->
+        <div class="card border-0 shadow-sm" id="formCard">
+            <div class="card-header bg-white border-bottom py-4 px-4 rounded-top-4">
+                <h4 class="mb-1 fw-bold text-dark">고객 정보 등록</h4>
+                <p class="mb-0 text-muted small">입력하신 개인정보는 안전하게 마스킹 처리되어 등록됩니다.</p>
+            </div>
+            <div class="card-body p-4">
+                <form id="customerRegisterForm" autocomplete="off">
+                    <div class="row g-3">
+                        <!-- 성명 -->
+                        <div class="col-12">
+                            <label for="name" class="form-label fw-semibold">성명 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" required placeholder="예) 홍길동">
+                        </div>
+
+                        <!-- 주민등록번호 (앞 6자리 + 뒤 1자리 + 뒤 6자리 보안키패드) -->
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">주민등록번호 <span class="text-danger">*</span></label>
+                            <div class="rrn-group">
+                                <input type="text" class="form-control rrn-front-input" id="rrnFront" maxlength="6" inputmode="numeric" placeholder="생년월일 6자리" required>
+                                <span class="fw-bold text-secondary">-</span>
+                                <div class="rrn-back-wrapper">
+                                    <input type="text" class="rrn-gender-input" id="rrnGender" maxlength="1" inputmode="numeric" placeholder="뒤1" required>
+                                    <input type="text" class="rrn-secret-display" id="rrnSecretDisplay" readonly placeholder="뒤 6자리 터치">
+                                </div>
+                            </div>
+                            <div class="form-text text-muted mt-1" style="font-size: 0.78rem;">
+                                🔒 뒷자리 6개는 보안을 위해 무작위 키패드로 입력되며 <strong>X</strong>로 표시됩니다.
+                            </div>
+
+                            <!-- 무작위 보안 키패드 영역 -->
+                            <div class="keypad-box" id="virtualKeypad">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-primary">🔒 보안 키패드 작동 중</span>
+                                    <button type="button" class="btn-close" id="btnCloseKeypad" style="font-size: 0.75rem;" aria-label="Close"></button>
+                                </div>
+                                <div class="keypad-grid" id="keypadButtons">
+                                    <!-- jQuery로 무작위 숫자 버튼 생성 -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 휴대전화 -->
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label fw-semibold">휴대전화 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control phone-input" id="phone" maxlength="13" inputmode="numeric" required placeholder="예) 010-1234-5678">
+                        </div>
+
+                        <!-- 운전자/비운전자 -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold d-block">운전 여부 <span class="text-danger">*</span></label>
+                            <div class="btn-group w-100" role="group" aria-label="운전 여부 선택">
+                                <input type="radio" class="btn-check" name="driverRadio" id="driverY" value="Y" autocomplete="off" checked>
+                                <label class="btn btn-outline-primary py-2 fw-semibold" for="driverY">운전자</label>
+
+                                <input type="radio" class="btn-check" name="driverRadio" id="driverN" value="N" autocomplete="off">
+                                <label class="btn btn-outline-primary py-2 fw-semibold" for="driverN">비운전자</label>
+                            </div>
+                        </div>
+
+                        <!-- 주소 -->
+                        <div class="col-12">
+                            <label for="address" class="form-label fw-semibold">주소</label>
+                            <input type="text" class="form-control" id="address" placeholder="예) 서울시 강남구 테헤란로 123">
+                        </div>
+
+                        <!-- 직업 -->
+                        <div class="col-md-6">
+                            <label for="job" class="form-label fw-semibold">직업</label>
+                            <input type="text" class="form-control" id="job" placeholder="예) 회사원">
+                        </div>
+
+                        <!-- 신장 & 체중 -->
+                        <div class="col-md-3 col-6">
+                            <label for="height" class="form-label fw-semibold">신장 (cm)</label>
+                            <input type="number" class="form-control" id="height" step="0.1" inputmode="decimal" placeholder="예) 175">
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label for="weight" class="form-label fw-semibold">체중 (kg)</label>
+                            <input type="number" class="form-control" id="weight" step="0.1" inputmode="decimal" placeholder="예) 70">
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-2 d-flex gap-2">
+                        <button type="button" id="btnFormReset" class="btn btn-outline-secondary w-25 py-2">초기화</button>
+                        <button type="submit" class="btn btn-primary w-75 py-2 fw-bold">정보 등록하기</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 등록 완료 화면 (성공 시 전환) -->
+        <div class="card border-0 shadow-sm text-center p-4 p-sm-5" id="completeCard" style="display: none;">
+            <div class="mb-3" style="font-size: 3rem;">✅</div>
+            <h4 class="fw-bold text-dark mb-2">등록이 완료되었습니다</h4>
+            <p class="text-muted mb-4">입력해주신 정보가 정상적으로 접수되었습니다.</p>
+            <div>
+                <button type="button" id="btnRegisterAnother" class="btn btn-outline-primary px-4">추가 등록하기</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // ★ 구글 앱스 스크립트 웹 앱 URL을 아래에 입력하세요 - final4
+    const SCRIPT_URL = "#";
+    // ==========================================
+
+    let actualSecretDigits = "";
+
+    $(document).ready(function() {
+        // 1. 주민번호 앞 6자리 숫자 필터링 및 자동 포커스 이동
+        $('#rrnFront').on('input', function() {
+            let val = $(this).val().replace(/[^0-9]/g, '');
+            $(this).val(val);
+            if (val.length === 6) {
+                $('#rrnGender').focus();
+            }
+        });
+
+        // 2. 주민번호 뒤 첫째 자리(성별코드) 입력 후 보안 키패드 자동 오픈
+        $('#rrnGender').on('input', function() {
+            let val = $(this).val().replace(/[^0-9]/g, '');
+            $(this).val(val);
+            if (val.length === 1) {
+                $(this).blur(); // 모바일 기본 키보드 내리기
+                openVirtualKeypad();
+            }
+        });
+
+        // 3. 뒷자리 X 표시 영역 클릭 시 보안 키패드 오픈
+        $('#rrnSecretDisplay').on('click focus', function() {
+            $(this).blur(); // 모바일 기본 키보드 팝업 방지
+            openVirtualKeypad();
+        });
+
+        // 키패드 닫기 버튼
+        $('#btnCloseKeypad').on('click', function() {
+            $('#virtualKeypad').slideUp(150);
+        });
+
+        // 4. 보안 키패드 숫자 버튼 클릭 이벤트
+        $(document).on('click', '.keypad-num', function() {
+            if (actualSecretDigits.length >= 6) return;
+            const digit = $(this).data('num');
+            actualSecretDigits += String(digit);
+            updateSecretDisplay();
+
+            if (actualSecretDigits.length === 6) {
+                setTimeout(() => {
+                    $('#virtualKeypad').slideUp(150);
+                }, 200);
+            }
+        });
+
+        // 키패드 지우기(←) 버튼
+        $(document).on('click', '#keypadBackspace', function() {
+            if (actualSecretDigits.length > 0) {
+                actualSecretDigits = actualSecretDigits.slice(0, -1);
+                updateSecretDisplay();
+            }
+        });
+
+        // 키패드 재배열(🔄) 버튼
+        $(document).on('click', '#keypadShuffle', function() {
+            renderShuffledKeypad();
+        });
+
+        // 5. 휴대전화 자동 하이픈 포맷팅 (XXX-XXXX-XXXX)
+        $('.phone-input').on('input', function() {
+            let val = $(this).val().replace(/[^0-9]/g, '');
+            if (val.length > 11) val = val.slice(0, 11);
+            if (val.length > 7) {
+                val = val.slice(0, 3) + '-' + val.slice(3, 7) + '-' + val.slice(7);
+            } else if (val.length > 3) {
+                val = val.slice(0, 3) + '-' + val.slice(3);
+            }
+            $(this).val(val);
+        });
+
+        // 6. 초기화 버튼
+        $('#btnFormReset').on('click', function() {
+            resetAllFields();
+        });
+
+        // 7. 추가 등록하기 버튼
+        $('#btnRegisterAnother').on('click', function() {
+            resetAllFields();
+            $('#completeCard').hide();
+            $('#formCard').fadeIn(200);
+        });
+
+        // 8. 폼 제출 (구글 시트 등록)
+        $('#customerRegisterForm').on('submit', function(e) {
+            e.preventDefault();
+
+            const rrnFront = $('#rrnFront').val().trim();
+            const rrnGender = $('#rrnGender').val().trim();
+            const phoneVal = $('#phone').val().trim();
+
+            if (rrnFront.length !== 6) {
+                alert('주민등록번호 앞 6자리를 정확히 입력해주세요.');
+                $('#rrnFront').focus();
+                return;
+            }
+            if (rrnGender.length !== 1) {
+                alert('주민등록번호 뒷자리 첫 번째 숫자를 입력해주세요.');
+                $('#rrnGender').focus();
+                return;
+            }
+            if (actualSecretDigits.length !== 6) {
+                alert('보안 키패드를 이용해 주민등록번호 뒷자리 6개를 모두 입력해주세요.');
+                openVirtualKeypad();
+                return;
+            }
+            if (phoneVal.length < 12) {
+                alert('휴대전화 번호를 정확히 입력해주세요.');
+                $('#phone').focus();
+                return;
+            }
+
+            if (!SCRIPT_URL || SCRIPT_URL.includes("여기에_구글")) {
+                alert('SCRIPT_URL 변수에 구글 웹 앱 URL을 설정해주세요.');
+                return;
+            }
+
+            const fullRrn = `${rrnFront}-${rrnGender}${actualSecretDigits}`;
+
+            const payload = {
+                action: 'create',
+                이름: $('#name').val().trim(),
+                주민등록번호: fullRrn,
+                전화번호: phoneVal,
+                주소: $('#address').val().trim(),
+                직업: $('#job').val().trim(),
+                신장: $('#height').val().trim(),
+                체중: $('#weight').val().trim(),
+                운전여부: $('input[name="driverRadio"]:checked').val()
+            };
+
+            $('#loadingOverlay').css('display', 'flex');
+            $.ajax({
+                url: SCRIPT_URL,
+                type: 'POST',
+                data: JSON.stringify(payload),
+                contentType: 'text/plain;charset=utf-8',
+                success: function(res) {
+                    const result = typeof res === 'string' ? JSON.parse(res) : res;
+                    if (result.status === 'success') {
+                        $('#formCard').hide();
+                        $('#completeCard').fadeIn(250);
+                    } else {
+                        alert('등록 처리 중 오류가 발생했습니다: ' + result.message);
+                    }
+                },
+                error: function() {
+                    alert('서버와 통신할 수 없습니다. 잠시 후 다시 시도해주세요.');
+                },
+                complete: function() {
+                    $('#loadingOverlay').hide();
+                }
+            });
+        });
+    });
+
+    function openVirtualKeypad() {
+        renderShuffledKeypad();
+        $('#virtualKeypad').slideDown(150);
+    }
+
+    function renderShuffledKeypad() {
+        const numbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+        for (let i = numbers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+        }
+
+        const $grid = $('#keypadButtons');
+        $grid.empty();
+
+        for (let i = 0; i < 9; i++) {
+            $grid.append(`<button type="button" class="keypad-btn keypad-num" data-num="${numbers[i]}">${numbers[i]}</button>`);
+        }
+
+        $grid.append(`<button type="button" class="keypad-btn keypad-btn-action text-secondary" id="keypadShuffle">🔄 재배열</button>`);
+        $grid.append(`<button type="button" class="keypad-btn keypad-num" data-num="${numbers[9]}">${numbers[9]}</button>`);
+        $grid.append(`<button type="button" class="keypad-btn keypad-btn-action text-danger" id="keypadBackspace">← 지움</button>`);
+    }
+
+    function updateSecretDisplay() {
+        const masked = 'X'.repeat(actualSecretDigits.length);
+        $('#rrnSecretDisplay').val(masked);
+    }
+
+    function resetAllFields() {
+        $('#customerRegisterForm')[0].reset();
+        actualSecretDigits = "";
+        $('#rrnSecretDisplay').val('');
+        $('#virtualKeypad').hide();
+    }
+</script>
+
+</body>
+</html>
