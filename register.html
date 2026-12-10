@@ -80,6 +80,9 @@
             border-color: #86b7fe;
             box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
         }
+        .rrn-back-wrapper.is-invalid {
+            border-color: #dc3545;
+        }
         .rrn-gender-input {
             width: 38px;
             flex-shrink: 0;
@@ -201,25 +204,27 @@
                 <p class="mb-0 text-muted small">입력하신 개인정보는 안전하게 마스킹 처리되어 등록됩니다.</p>
             </div>
             <div class="card-body p-4">
-                <form id="customerRegisterForm" autocomplete="off">
+                <form id="customerRegisterForm" class="needs-validation" autocomplete="off" novalidate>
                     <div class="row g-3">
                         <!-- 성명 -->
                         <div class="col-12">
                             <label for="name" class="form-label fw-semibold">성명 <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="name" required placeholder="예) 홍길동">
+                            <div class="invalid-feedback">성명을 입력해 주세요.</div>
                         </div>
 
                         <!-- 주민등록번호 (앞 6자리 + 뒤 1자리 + 뒤 6자리 보안키패드) -->
                         <div class="col-12">
                             <label class="form-label fw-semibold">주민등록번호 <span class="text-danger">*</span></label>
                             <div class="rrn-group">
-                                <input type="text" class="form-control rrn-front-input" id="rrnFront" maxlength="6" inputmode="numeric" placeholder="생년월일 6자리" required>
+                                <input type="text" class="form-control rrn-front-input" id="rrnFront" minlength="6" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="생년월일 6자리" required>
                                 <span class="fw-bold text-secondary">-</span>
-                                <div class="rrn-back-wrapper">
-                                    <input type="text" class="rrn-gender-input" id="rrnGender" maxlength="1" inputmode="numeric" placeholder="뒤1" required>
+                                <div class="rrn-back-wrapper" id="rrnBackWrapper">
+                                    <input type="text" class="rrn-gender-input" id="rrnGender" maxlength="1" pattern="[0-9]" inputmode="numeric" placeholder="뒤1" required>
                                     <input type="text" class="rrn-secret-display" id="rrnSecretDisplay" readonly placeholder="뒤 6자리 터치">
                                 </div>
                             </div>
+                            <div class="invalid-feedback" id="rrnFeedback">주민등록번호를 정확히 입력하고 보안 키패드로 뒷자리 6개를 입력해 주세요.</div>
                             <div class="form-text text-muted mt-1" style="font-size: 0.78rem;">
                                 🔒 뒷자리 6개는 보안을 위해 무작위 키패드로 입력되며 <strong>X</strong>로 표시됩니다.
                             </div>
@@ -239,41 +244,47 @@
                         <!-- 휴대전화 -->
                         <div class="col-md-6">
                             <label for="phone" class="form-label fw-semibold">휴대전화 <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control phone-input" id="phone" maxlength="13" inputmode="numeric" required placeholder="예) 010-1234-5678">
+                            <input type="text" class="form-control phone-input" id="phone" maxlength="13" pattern="[0-9]{3}-[0-9]{3,4}-[0-9]{4}" inputmode="numeric" required placeholder="예) 010-1234-5678">
+                            <div class="invalid-feedback">휴대전화 번호를 올바른 형식으로 입력해 주세요.</div>
                         </div>
 
                         <!-- 운전자/비운전자 -->
                         <div class="col-md-6">
                             <label class="form-label fw-semibold d-block">운전 여부 <span class="text-danger">*</span></label>
                             <div class="btn-group w-100" role="group" aria-label="운전 여부 선택">
-                                <input type="radio" class="btn-check" name="driverRadio" id="driverY" value="Y" autocomplete="off" checked>
+                                <input type="radio" class="btn-check" name="driverRadio" id="driverY" value="Y" autocomplete="off" required checked>
                                 <label class="btn btn-outline-primary py-2 fw-semibold" for="driverY">운전자</label>
 
                                 <input type="radio" class="btn-check" name="driverRadio" id="driverN" value="N" autocomplete="off">
                                 <label class="btn btn-outline-primary py-2 fw-semibold" for="driverN">비운전자</label>
                             </div>
+                            <div class="invalid-feedback" id="driverFeedback">운전 여부를 선택해 주세요.</div>
                         </div>
 
                         <!-- 주소 -->
                         <div class="col-12">
-                            <label for="address" class="form-label fw-semibold">주소</label>
-                            <input type="text" class="form-control" id="address" placeholder="예) 서울시 강남구 테헤란로 123">
+                            <label for="address" class="form-label fw-semibold">주소 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="address" pattern=".*\S.*" required placeholder="예) 서울시 강남구 테헤란로 123">
+                            <div class="invalid-feedback">주소를 입력해 주세요.</div>
                         </div>
 
                         <!-- 직업 -->
                         <div class="col-md-6">
-                            <label for="job" class="form-label fw-semibold">직업</label>
-                            <input type="text" class="form-control" id="job" placeholder="예) 회사원">
+                            <label for="job" class="form-label fw-semibold">직업 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="job" pattern=".*\S.*" required placeholder="예) 회사원">
+                            <div class="invalid-feedback">직업을 입력해 주세요.</div>
                         </div>
 
                         <!-- 신장 & 체중 -->
                         <div class="col-md-3 col-6">
-                            <label for="height" class="form-label fw-semibold">신장 (cm)</label>
-                            <input type="number" class="form-control" id="height" step="0.1" inputmode="decimal" placeholder="예) 175">
+                            <label for="height" class="form-label fw-semibold">신장 (cm) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="height" step="0.1" inputmode="decimal" required placeholder="예) 175">
+                            <div class="invalid-feedback">신장을 입력해 주세요. 소수점 한 자리까지 입력할 수 있습니다.</div>
                         </div>
                         <div class="col-md-3 col-6">
-                            <label for="weight" class="form-label fw-semibold">체중 (kg)</label>
-                            <input type="number" class="form-control" id="weight" step="0.1" inputmode="decimal" placeholder="예) 70">
+                            <label for="weight" class="form-label fw-semibold">체중 (kg) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="weight" step="0.1" inputmode="decimal" required placeholder="예) 70">
+                            <div class="invalid-feedback">체중을 입력해 주세요. 소수점 한 자리까지 입력할 수 있습니다.</div>
                         </div>
                     </div>
 
@@ -313,6 +324,7 @@
             if (val.length === 6) {
                 $('#rrnGender').focus();
             }
+            updateRegisterValidation();
         });
 
         // 2. 주민번호 뒤 첫째 자리(성별코드) 입력 후 보안 키패드 자동 오픈
@@ -323,7 +335,9 @@
                 $(this).blur(); // 모바일 기본 키보드 내리기
                 openVirtualKeypad();
             }
+            updateRegisterValidation();
         });
+        $('input[name="driverRadio"]').on('change', updateRegisterValidation);
 
         // 3. 뒷자리 X 표시 영역 클릭 시 보안 키패드 오픈
         $('#rrnSecretDisplay').on('click focus', function() {
@@ -391,30 +405,25 @@
         $('#customerRegisterForm').on('submit', function(e) {
             e.preventDefault();
 
+            const form = this;
+            form.classList.add('was-validated');
+            updateRegisterValidation();
+            const formIsValid = form.checkValidity();
+
+            if (!formIsValid || actualSecretDigits.length !== 6) {
+                const invalidField = form.querySelector(':invalid');
+                if (invalidField) {
+                    invalidField.focus();
+                }
+                if (formIsValid && actualSecretDigits.length !== 6) {
+                    openVirtualKeypad();
+                }
+                return;
+            }
+
             const rrnFront = $('#rrnFront').val().trim();
             const rrnGender = $('#rrnGender').val().trim();
             const phoneVal = $('#phone').val().trim();
-
-            if (rrnFront.length !== 6) {
-                alert('주민등록번호 앞 6자리를 정확히 입력해주세요.');
-                $('#rrnFront').focus();
-                return;
-            }
-            if (rrnGender.length !== 1) {
-                alert('주민등록번호 뒷자리 첫 번째 숫자를 입력해주세요.');
-                $('#rrnGender').focus();
-                return;
-            }
-            if (actualSecretDigits.length !== 6) {
-                alert('보안 키패드를 이용해 주민등록번호 뒷자리 6개를 모두 입력해주세요.');
-                openVirtualKeypad();
-                return;
-            }
-            if (phoneVal.length < 12) {
-                alert('휴대전화 번호를 정확히 입력해주세요.');
-                $('#phone').focus();
-                return;
-            }
 
             if (!SCRIPT_URL || SCRIPT_URL.includes("여기에_구글")) {
                 alert('SCRIPT_URL 변수에 구글 웹 앱 URL을 설정해주세요.');
@@ -485,10 +494,27 @@
     function updateSecretDisplay() {
         const masked = 'X'.repeat(actualSecretDigits.length);
         $('#rrnSecretDisplay').val(masked);
+        updateRegisterValidation();
+    }
+
+    function updateRegisterValidation() {
+        const form = $('#customerRegisterForm')[0];
+        if (!form.classList.contains('was-validated')) return;
+
+        const rrnValid = $('#rrnFront')[0].validity.valid
+            && $('#rrnGender')[0].validity.valid
+            && actualSecretDigits.length === 6;
+        const driverSelected = $('input[name="driverRadio"]:checked').length > 0;
+        $('#rrnBackWrapper').toggleClass('is-invalid', !$('#rrnGender')[0].validity.valid || actualSecretDigits.length !== 6);
+        $('#rrnFeedback').toggleClass('d-block', !rrnValid);
+        $('#driverFeedback').toggleClass('d-block', !driverSelected);
     }
 
     function resetAllFields() {
         $('#customerRegisterForm')[0].reset();
+        $('#customerRegisterForm').removeClass('was-validated');
+        $('#rrnBackWrapper').removeClass('is-invalid');
+        $('#rrnFeedback, #driverFeedback').removeClass('d-block');
         actualSecretDigits = "";
         $('#rrnSecretDisplay').val('');
         $('#virtualKeypad').hide();
