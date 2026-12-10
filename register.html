@@ -297,7 +297,7 @@
     </div>
 </div>
 
-<script src="config.js"></script>
+<script src="config/local-config.js"></script>
 <script>
     // ==========================================
     const SCRIPT_URL = LOCAL_CONFIG.SCRIPT_URL;
@@ -439,23 +439,21 @@
             $.ajax({
                 url: SCRIPT_URL,
                 type: 'POST',
+                contentType: 'text/plain; charset=utf-8',
                 data: JSON.stringify(payload),
-                contentType: 'text/plain;charset=utf-8',
-                success: function(res) {
-                    const result = typeof res === 'string' ? JSON.parse(res) : res;
-                    if (result.status === 'success') {
-                        $('#formCard').hide();
-                        $('#completeCard').fadeIn(250);
-                    } else {
-                        alert('등록 처리 중 오류가 발생했습니다: ' + result.message);
-                    }
-                },
-                error: function() {
-                    alert('서버와 통신할 수 없습니다. 잠시 후 다시 시도해주세요.');
-                },
-                complete: function() {
-                    $('#loadingOverlay').hide();
+                dataType: 'json'
+            }).done(function(result) {
+                $('#loadingOverlay').hide();
+                if (result.status === 'success') {
+                    $('#formCard').hide();
+                    $('#completeCard').fadeIn(250);
+                } else {
+                    alert('등록 처리 중 오류가 발생했습니다: ' + result.message);
                 }
+            }).fail(function(xhr, textStatus, errorThrown) {
+                $('#loadingOverlay').hide();
+                console.error("상세 응답:", xhr.responseText);
+                alert('서버 오류 상세:\n상태코드: ' + xhr.status + '\n내용: ' + (xhr.responseText || errorThrown));
             });
         });
     });

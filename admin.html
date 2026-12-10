@@ -298,7 +298,8 @@
         </div>
     </div>
 </div>
-<script src="config.js"></script>
+
+<script src="config/local-config.js"></script>
 <script>
     // ==========================================
     const SCRIPT_URL = LOCAL_CONFIG.SCRIPT_URL;
@@ -532,63 +533,47 @@
 
     // 구글 시트 데이터 조회 (GET)
     function fetchData(preserveState = false) {
-        if (!SCRIPT_URL || SCRIPT_URL === "#" || SCRIPT_URL.includes("여기에_구글")) {
-            $('#cardContainer').html('<div class="col-12 text-center text-danger py-4">SCRIPT_URL 변수에 구글 웹 앱 URL을 설정해주세요.</div>');
-            return;
-        }
-
         $('#loadingOverlay').css('display', 'flex');
         $.ajax({
             url: SCRIPT_URL,
             type: 'GET',
-            dataType: 'json',
-            success: function(res) {
-                if (res.status === 'success') {
-                    allData = res.data;
-                    if (!preserveState) {
-                        currentPage = 1;
-                    }
-                    applyFilter(preserveState);
-                } else {
-                    alert('데이터 조회 실패: ' + res.message);
-                }
-            },
-            error: function() {
-                alert('서버와 통신 중 오류가 발생했습니다. 웹 앱 URL과 배포 권한을 확인해주세요.');
-            },
-            complete: function() {
-                $('#loadingOverlay').hide();
-            }
+            dataType: 'json'
+        }).done(function(data) {
+            $('#loadingOverlay').hide();
+            allData = data;
+            if (!preserveState) currentPage = 1;
+            applyFilter(preserveState);
+        }).fail(function(xhr, textStatus, errorThrown) {
+            $('#loadingOverlay').hide();
+            const message = xhr.responseJSON && xhr.responseJSON.message
+                ? xhr.responseJSON.message
+                : errorThrown || textStatus;
+            alert('데이터 조회 실패: ' + message);
         });
     }
 
     // 구글 시트 데이터 저장/수정 (POST)
     function sendRequest(payload, callback) {
-        if (!SCRIPT_URL || SCRIPT_URL === "#" || SCRIPT_URL.includes("여기에_구글")) {
-            alert('SCRIPT_URL 변수에 구글 웹 앱 URL을 설정해주세요.');
-            return;
-        }
-
         $('#loadingOverlay').css('display', 'flex');
         $.ajax({
             url: SCRIPT_URL,
             type: 'POST',
+            contentType: 'text/plain; charset=utf-8',
             data: JSON.stringify(payload),
-            contentType: 'text/plain;charset=utf-8',
-            success: function(res) {
-                const result = typeof res === 'string' ? JSON.parse(res) : res;
-                if (result.status === 'success') {
-                    if (callback) callback(result);
-                } else {
-                    alert('처리 실패: ' + result.message);
-                }
-            },
-            error: function() {
-                alert('요청 처리 중 오류가 발생했습니다.');
-            },
-            complete: function() {
-                $('#loadingOverlay').hide();
+            dataType: 'json'
+        }).done(function(result) {
+            $('#loadingOverlay').hide();
+            if (result.status === 'success') {
+                if (callback) callback(result);
+            } else {
+                alert('처리 실패: ' + result.message);
             }
+        }).fail(function(xhr, textStatus, errorThrown) {
+            $('#loadingOverlay').hide();
+            const message = xhr.responseJSON && xhr.responseJSON.message
+                ? xhr.responseJSON.message
+                : errorThrown || textStatus;
+            alert('요청 처리 중 오류: ' + message);
         });
     }
 
