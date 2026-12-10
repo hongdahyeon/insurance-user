@@ -110,46 +110,54 @@
             <h5 class="mb-0 fw-bold text-primary">신규 정보 등록</h5>
         </div>
         <div class="card-body p-4">
-            <form id="createForm">
+            <form id="createForm" class="needs-validation" novalidate>
                 <div class="row g-3">
                     <div class="col-md-3">
                         <label for="name" class="form-label fw-semibold">성명 <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="name" required placeholder="예) 홍길동">
+                        <div class="invalid-feedback">성명을 입력해 주세요.</div>
                     </div>
                     <div class="col-md-3">
                         <label for="rrn" class="form-label fw-semibold">주민등록번호 <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control rrn-input" id="rrn" maxlength="14" required placeholder="예) 000101-3123456">
+                        <input type="text" class="form-control rrn-input" id="rrn" maxlength="14" pattern="[0-9]{6}-[0-9]{7}" required placeholder="예) 000101-3123456">
+                        <div class="invalid-feedback">주민등록번호를 000101-3123456 형식으로 입력해 주세요.</div>
                     </div>
                     <div class="col-md-3">
                         <label for="phone" class="form-label fw-semibold">휴대전화 <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control phone-input" id="phone" maxlength="13" required placeholder="예) 010-1234-5678">
+                        <input type="text" class="form-control phone-input" id="phone" maxlength="13" pattern="[0-9]{3}-[0-9]{3,4}-[0-9]{4}" required placeholder="예) 010-1234-5678">
+                        <div class="invalid-feedback">휴대전화 번호를 올바른 형식으로 입력해 주세요.</div>
                     </div>
                     <!-- 운전여부 토글 버튼 그룹 -->
                     <div class="col-md-3">
                         <label class="form-label fw-semibold d-block">운전자/비운전자 <span class="text-danger">*</span></label>
                         <div class="btn-group w-100" role="group" aria-label="운전 여부 선택">
-                            <input type="radio" class="btn-check" name="createDriver" id="createDriverY" value="Y" autocomplete="off" checked>
+                            <input type="radio" class="btn-check" name="createDriver" id="createDriverY" value="Y" autocomplete="off" required checked>
                             <label class="btn btn-outline-primary fw-semibold" for="createDriverY">운전자</label>
 
                             <input type="radio" class="btn-check" name="createDriver" id="createDriverN" value="N" autocomplete="off">
                             <label class="btn btn-outline-primary fw-semibold" for="createDriverN">비운전자</label>
                         </div>
+                        <div class="invalid-feedback" id="createDriverFeedback">운전 여부를 선택해 주세요.</div>
                     </div>
                     <div class="col-md-4">
-                        <label for="address" class="form-label fw-semibold">주소</label>
-                        <input type="text" class="form-control" id="address" placeholder="예) 서울특별시 강남구...">
+                        <label for="address" class="form-label fw-semibold">주소 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="address" pattern=".*\S.*" required placeholder="예) 서울특별시 강남구...">
+                        <div class="invalid-feedback">주소를 입력해 주세요.</div>
                     </div>
                     <div class="col-md-4">
-                        <label for="job" class="form-label fw-semibold">직업</label>
-                        <input type="text" class="form-control" id="job" placeholder="예) 회사원">
+                        <label for="job" class="form-label fw-semibold">직업 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="job" pattern=".*\S.*" required placeholder="예) 회사원">
+                        <div class="invalid-feedback">직업을 입력해 주세요.</div>
                     </div>
                     <div class="col-md-2 col-6">
-                        <label for="height" class="form-label fw-semibold">신장 (cm)</label>
-                        <input type="number" class="form-control" id="height" step="0.1" placeholder="예) 175">
+                        <label for="height" class="form-label fw-semibold">신장 (cm) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="height" step="0.1" required placeholder="예) 175">
+                        <div class="invalid-feedback">신장을 입력해 주세요. 소수점 한 자리까지 입력할 수 있습니다.</div>
                     </div>
                     <div class="col-md-2 col-6">
-                        <label for="weight" class="form-label fw-semibold">체중 (kg)</label>
-                        <input type="number" class="form-control" id="weight" step="0.1" placeholder="예) 70">
+                        <label for="weight" class="form-label fw-semibold">체중 (kg) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="weight" step="0.1" required placeholder="예) 70">
+                        <div class="invalid-feedback">체중을 입력해 주세요. 소수점 한 자리까지 입력할 수 있습니다.</div>
                     </div>
                 </div>
                 <div class="mt-4 d-flex justify-content-end gap-2">
@@ -245,48 +253,56 @@
                 <h5 class="modal-title fw-bold">정보 수정</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form id="editForm">
+            <form id="editForm" class="needs-validation" novalidate>
                 <div class="modal-body p-4">
                     <input type="hidden" id="editNo">
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="editName" class="form-label fw-semibold">성명 <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="editName" required>
+                            <div class="invalid-feedback">성명을 입력해 주세요.</div>
                         </div>
                         <div class="col-md-6">
                             <label for="editRrn" class="form-label fw-semibold">주민등록번호 <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control rrn-input" id="editRrn" maxlength="14" required>
+                            <input type="text" class="form-control rrn-input" id="editRrn" maxlength="14" pattern="[0-9]{6}-[0-9]{7}" required>
+                            <div class="invalid-feedback">주민등록번호를 000101-3123456 형식으로 입력해 주세요.</div>
                         </div>
                         <div class="col-md-6">
                             <label for="editPhone" class="form-label fw-semibold">휴대전화 <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control phone-input" id="editPhone" maxlength="13" required>
+                            <input type="text" class="form-control phone-input" id="editPhone" maxlength="13" pattern="[0-9]{3}-[0-9]{3,4}-[0-9]{4}" required>
+                            <div class="invalid-feedback">휴대전화 번호를 올바른 형식으로 입력해 주세요.</div>
                         </div>
                         <!-- 수정 모달 운전여부 토글 버튼 그룹 -->
                         <div class="col-md-6">
                             <label class="form-label fw-semibold d-block">운전자/비운전자 <span class="text-danger">*</span></label>
                             <div class="btn-group w-100" role="group" aria-label="수정 운전 여부 선택">
-                                <input type="radio" class="btn-check" name="editDriver" id="editDriverY" value="Y" autocomplete="off">
+                                <input type="radio" class="btn-check" name="editDriver" id="editDriverY" value="Y" autocomplete="off" required>
                                 <label class="btn btn-outline-primary fw-semibold" for="editDriverY">운전자</label>
 
                                 <input type="radio" class="btn-check" name="editDriver" id="editDriverN" value="N" autocomplete="off">
                                 <label class="btn btn-outline-primary fw-semibold" for="editDriverN">비운전자</label>
                             </div>
+                            <div class="invalid-feedback" id="editDriverFeedback">운전 여부를 선택해 주세요.</div>
                         </div>
                         <div class="col-md-12">
-                            <label for="editAddress" class="form-label fw-semibold">주소</label>
-                            <input type="text" class="form-control" id="editAddress">
+                            <label for="editAddress" class="form-label fw-semibold">주소 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editAddress" pattern=".*\S.*" required>
+                            <div class="invalid-feedback">주소를 입력해 주세요.</div>
                         </div>
                         <div class="col-md-6">
-                            <label for="editJob" class="form-label fw-semibold">직업</label>
-                            <input type="text" class="form-control" id="editJob">
+                            <label for="editJob" class="form-label fw-semibold">직업 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editJob" pattern=".*\S.*" required>
+                            <div class="invalid-feedback">직업을 입력해 주세요.</div>
                         </div>
                         <div class="col-md-3 col-6">
-                            <label for="editHeight" class="form-label fw-semibold">신장 (cm)</label>
-                            <input type="number" class="form-control" id="editHeight" step="0.1">
+                            <label for="editHeight" class="form-label fw-semibold">신장 (cm) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="editHeight" step="0.1" required>
+                            <div class="invalid-feedback">신장을 입력해 주세요. 소수점 한 자리까지 입력할 수 있습니다.</div>
                         </div>
                         <div class="col-md-3 col-6">
-                            <label for="editWeight" class="form-label fw-semibold">체중 (kg)</label>
-                            <input type="number" class="form-control" id="editWeight" step="0.1">
+                            <label for="editWeight" class="form-label fw-semibold">체중 (kg) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="editWeight" step="0.1" required>
+                            <div class="invalid-feedback">체중을 입력해 주세요. 소수점 한 자리까지 입력할 수 있습니다.</div>
                         </div>
                     </div>
                 </div>
@@ -352,26 +368,32 @@
         // 3. 입력 폼 초기화 버튼
         $('#btnFormReset').on('click', function() {
             $('#createForm')[0].reset();
+            $('#createForm').removeClass('was-validated');
+            $('#createDriverFeedback').removeClass('d-block');
             $('#createDriverY').prop('checked', true);
+        });
+        $('input[name="createDriver"]').on('change', function() {
+            if ($('#createForm').hasClass('was-validated')) {
+                $('#createDriverFeedback').toggleClass('d-block', !$('input[name="createDriver"]:checked').length);
+            }
         });
 
         // 4. 신규 데이터 등록
         $('#createForm').on('submit', function(e) {
             e.preventDefault();
 
+            const form = this;
+            form.classList.add('was-validated');
+            const driverSelected = $('input[name="createDriver"]:checked').length > 0;
+            $('#createDriverFeedback').toggleClass('d-block', !driverSelected);
+            if (!form.checkValidity()) {
+                const invalidField = form.querySelector(':invalid');
+                if (invalidField) invalidField.focus();
+                return;
+            }
+
             const rrnVal = $('#rrn').val();
             const phoneVal = $('#phone').val();
-
-            if (rrnVal.length !== 14) {
-                alert('주민등록번호 13자리를 정확히 입력해주세요.');
-                $('#rrn').focus();
-                return;
-            }
-            if (phoneVal.length < 12) {
-                alert('휴대전화 번호를 정확히 입력해주세요.');
-                $('#phone').focus();
-                return;
-            }
 
             const payload = {
                 action: 'create',
@@ -388,6 +410,8 @@
             sendRequest(payload, function() {
                 alert('성공적으로 등록되었습니다.');
                 $('#createForm')[0].reset();
+                $('#createForm').removeClass('was-validated');
+                $('#createDriverFeedback').removeClass('d-block');
                 $('#createDriverY').prop('checked', true);
                 fetchData();
             });
@@ -468,6 +492,8 @@
             const item = allData.find(d => String(d.번호) === String(rowNo));
             if (!item) return;
 
+            $('#editForm').removeClass('was-validated');
+            $('#editDriverFeedback').removeClass('d-block');
             $('#editNo').val(item.번호);
             $('#editName').val(item.이름);
             $('#editRrn').val(item.주민등록번호);
@@ -485,24 +511,28 @@
 
             editModalInstance.show();
         });
+        $('input[name="editDriver"]').on('change', function() {
+            if ($('#editForm').hasClass('was-validated')) {
+                $('#editDriverFeedback').toggleClass('d-block', !$('input[name="editDriver"]:checked').length);
+            }
+        });
 
         // 12. 수정 폼 제출
         $('#editForm').on('submit', function(e) {
             e.preventDefault();
 
+            const form = this;
+            form.classList.add('was-validated');
+            const driverSelected = $('input[name="editDriver"]:checked').length > 0;
+            $('#editDriverFeedback').toggleClass('d-block', !driverSelected);
+            if (!form.checkValidity()) {
+                const invalidField = form.querySelector(':invalid');
+                if (invalidField) invalidField.focus();
+                return;
+            }
+
             const rrnVal = $('#editRrn').val();
             const phoneVal = $('#editPhone').val();
-
-            if (rrnVal.length !== 14) {
-                alert('주민등록번호 13자리를 정확히 입력해주세요.');
-                $('#editRrn').focus();
-                return;
-            }
-            if (phoneVal.length < 12) {
-                alert('휴대전화 번호를 정확히 입력해주세요.');
-                $('#editPhone').focus();
-                return;
-            }
 
             const payload = {
                 action: 'update',
